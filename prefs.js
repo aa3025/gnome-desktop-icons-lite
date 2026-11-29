@@ -7,7 +7,7 @@ import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Ex
 
 export default class DesktopIconsLitePreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
-        window.set_default_size(580, 500);
+        window.set_default_size(580, 520);
 
         const page = new Adw.PreferencesPage({
             title: 'Details',
@@ -27,6 +27,27 @@ export default class DesktopIconsLitePreferences extends ExtensionPreferences {
             subtitle: `${this.metadata['version-name'] || '1.0.0'} (Release ${this.metadata.version})`,
         });
         overviewGroup.add(versionRow);
+
+        const repoUrl = this.metadata.url || 'https://github.com/aa3025/gnome-desktop-icons-lite';
+        const websiteRow = new Adw.ActionRow({
+            title: 'Website &amp; Source Code',
+            subtitle: repoUrl,
+        });
+        const openWebBtn = new Gtk.Button({
+            icon_name: 'web-browser-symbolic',
+            tooltip_text: 'Open Repository in Browser',
+            valign: Gtk.Align.CENTER,
+            css_classes: ['flat'],
+        });
+        openWebBtn.connect('clicked', () => {
+            try {
+                Gio.AppInfo.launch_default_for_uri(repoUrl, null);
+            } catch (err) {
+                console.error(err);
+            }
+        });
+        websiteRow.add_suffix(openWebBtn);
+        overviewGroup.add(websiteRow);
 
         const archRow = new Adw.ActionRow({
             title: 'Architecture',
