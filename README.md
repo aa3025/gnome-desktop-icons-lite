@@ -26,19 +26,47 @@ Unlike heavy alternatives that run external GTK subprocesses and transparent ful
 
 ## 🚀 Installation
 
-### Option 1: From Source (Manual)
+### Option 1: Automatic Installer (One-liner)
+
+Download and install the extension directly in one command:
+
+```bash
+curl -sSL https://raw.githubusercontent.com/aa3025/gnome-desktop-icons-lite/main/install.sh | bash
+```
+
+### Option 2: Using the Installation Script
+
+Clone the repository and run the installer:
+
+```bash
+git clone https://github.com/aa3025/gnome-desktop-icons-lite.git
+cd gnome-desktop-icons-lite
+./install.sh
+```
+
+You can also pass a local zip file or custom URL:
+```bash
+./install.sh desktop-icons-lite@aa3025.shell-extension.zip
+```
+
+### Option 3: Manual Installation from Source
 
 1. Clone this repository into your GNOME Shell extensions directory:
    ```bash
    git clone https://github.com/aa3025/gnome-desktop-icons-lite.git ~/.local/share/gnome-shell/extensions/desktop-icons-lite@aa3025
    ```
 
-2. Enable the extension:
+2. Compile GSettings schemas:
+   ```bash
+   glib-compile-schemas ~/.local/share/gnome-shell/extensions/desktop-icons-lite@aa3025/schemas
+   ```
+
+3. Enable the extension:
    ```bash
    gnome-extensions enable desktop-icons-lite@aa3025
    ```
 
-3. If running Wayland, log out and log back in (or on X11, press `Alt+F2`, type `r`, and press `Enter`).
+4. If running Wayland, log out and log back in (or on X11, press `Alt+F2`, type `r`, and press `Enter`).
 
 ---
 
