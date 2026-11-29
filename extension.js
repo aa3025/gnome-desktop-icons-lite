@@ -16,6 +16,35 @@ const ITEM_WIDTH = 96;
 const ITEM_HEIGHT = 96;
 
 export default class DesktopIconsLite extends Extension {
+    _getCustomSettings() {
+        const schemaId = (this.metadata && this.metadata['settings-schema']) ||
+                         'org.gnome.shell.extensions.desktop-icons-lite';
+
+        try {
+            const schemaDir = this.dir ? this.dir.get_child('schemas') : null;
+            if (schemaDir && schemaDir.query_exists(null)) {
+                const schemaSource = Gio.SettingsSchemaSource.new_from_directory(
+                    schemaDir.get_path(),
+                    Gio.SettingsSchemaSource.get_default(),
+                    false
+                );
+                const schema = schemaSource.lookup(schemaId, false);
+                if (schema) {
+                    return new Gio.Settings({settings_schema: schema});
+                }
+            }
+        } catch (e) {
+            // fallback
+        }
+
+        try {
+            return this.getSettings(schemaId);
+        } catch (e) {
+            console.warn(`[DesktopIconsLite] Could not load schema ${schemaId}: ${e.message}`);
+            return null;
+        }
+    }
+
     enable() {
         console.log('[DesktopIconsLite] Enabling extension...');
         this._signals = [];
@@ -25,12 +54,16 @@ export default class DesktopIconsLite extends Extension {
         this._selectedButton = null;
 
         // Settings
-        this._settings = this.getSettings();
-        const settingsId = this._settings.connect('changed::double-click', () => {
+        this._settings = this._getCustomSettings();
+        if (this._settings) {
+            const settingsId = this._settings.connect('changed::double-click', () => {
+                this._doubleClick = this._settings.get_boolean('double-click');
+            });
+            this._signals.push([this._settings, settingsId]);
             this._doubleClick = this._settings.get_boolean('double-click');
-        });
-        this._signals.push([this._settings, settingsId]);
-        this._doubleClick = this._settings.get_boolean('double-click');
+        } else {
+            this._doubleClick = false;
+        }
 
         this._desktopDir = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP) ||
                            GLib.build_filenamev([GLib.get_home_dir(), 'Desktop']);

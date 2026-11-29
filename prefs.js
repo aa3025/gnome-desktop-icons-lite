@@ -6,10 +6,39 @@ import Gtk from 'gi://Gtk';
 import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 export default class DesktopIconsLitePreferences extends ExtensionPreferences {
+    _getCustomSettings() {
+        const schemaId = (this.metadata && this.metadata['settings-schema']) ||
+                         'org.gnome.shell.extensions.desktop-icons-lite';
+
+        try {
+            const schemaDir = this.dir ? this.dir.get_child('schemas') : null;
+            if (schemaDir && schemaDir.query_exists(null)) {
+                const schemaSource = Gio.SettingsSchemaSource.new_from_directory(
+                    schemaDir.get_path(),
+                    Gio.SettingsSchemaSource.get_default(),
+                    false
+                );
+                const schema = schemaSource.lookup(schemaId, false);
+                if (schema) {
+                    return new Gio.Settings({settings_schema: schema});
+                }
+            }
+        } catch (e) {
+            // fallback to getSettings
+        }
+
+        try {
+            return this.getSettings(schemaId);
+        } catch (e) {
+            console.warn(`[DesktopIconsLite] Could not load schema ${schemaId}: ${e.message}`);
+            return null;
+        }
+    }
+
     fillPreferencesWindow(window) {
         window.set_default_size(580, 560);
 
-        const settings = this.getSettings();
+        const settings = this._getCustomSettings();
 
         const page = new Adw.PreferencesPage({
             title: 'Preferences',
@@ -26,11 +55,11 @@ export default class DesktopIconsLitePreferences extends ExtensionPreferences {
 
         const versionRow = new Adw.ActionRow({
             title: 'Version',
-            subtitle: `${this.metadata['version-name'] || '1.0.0'} (Release ${this.metadata.version})`,
+            subtitle: `${(this.metadata && this.metadata['version-name']) || '1.0.0'} (Release ${(this.metadata && this.metadata.version) || 1})`,
         });
         overviewGroup.add(versionRow);
 
-        const repoUrl = this.metadata.url || 'https://github.com/aa3025/gnome-desktop-icons-lite';
+        const repoUrl = (this.metadata && this.metadata.url) || 'https://github.com/aa3025/gnome-desktop-icons-lite';
         const websiteRow = new Adw.ActionRow({
             title: 'Website &amp; Source Code',
             subtitle: repoUrl,
@@ -61,7 +90,9 @@ export default class DesktopIconsLitePreferences extends ExtensionPreferences {
             title: 'Double-click to launch',
             subtitle: 'Require double-clicking desktop icons to open them (single click selects)',
         });
-        settings.bind('double-click', doubleClickRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        if (settings) {
+            settings.bind('double-click', doubleClickRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        }
         behaviorGroup.add(doubleClickRow);
 
         // Group 3: Features & Directories
@@ -94,9 +125,10 @@ export default class DesktopIconsLitePreferences extends ExtensionPreferences {
         desktopRow.add_suffix(openDesktopBtn);
         locationsGroup.add(desktopRow);
 
+        const extPath = this.dir ? this.dir.get_path() : (this.path || '');
         const extDirRow = new Adw.ActionRow({
             title: 'Extension Directory',
-            subtitle: this.path,
+            subtitle: extPath,
         });
         const openExtBtn = new Gtk.Button({
             icon_name: 'folder-open-symbolic',
@@ -106,7 +138,7 @@ export default class DesktopIconsLitePreferences extends ExtensionPreferences {
         });
         openExtBtn.connect('clicked', () => {
             try {
-                const file = Gio.File.new_for_path(this.path);
+                const file = Gio.File.new_for_path(extPath);
                 Gio.AppInfo.launch_default_for_uri(file.get_uri(), null);
             } catch (err) {
                 console.error(err);
