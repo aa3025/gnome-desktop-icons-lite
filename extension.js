@@ -22,6 +22,15 @@ export default class DesktopIconsLite extends Extension {
         this._hookedBgMenus = [];
         this._menuManager = new PopupMenu.PopupMenuManager(this);
         this._activeMenu = null;
+        this._selectedButton = null;
+
+        // Settings
+        this._settings = this.getSettings();
+        const settingsId = this._settings.connect('changed::double-click', () => {
+            this._doubleClick = this._settings.get_boolean('double-click');
+        });
+        this._signals.push([this._settings, settingsId]);
+        this._doubleClick = this._settings.get_boolean('double-click');
 
         this._desktopDir = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP) ||
                            GLib.build_filenamev([GLib.get_home_dir(), 'Desktop']);
@@ -88,6 +97,11 @@ export default class DesktopIconsLite extends Extension {
             this._activeMenu = null;
         }
 
+        if (this._selectedButton) {
+            this._selectedButton.remove_style_class_name('selected');
+            this._selectedButton = null;
+        }
+
         if (this._fileMonitor) {
             this._fileMonitor.cancel();
             this._fileMonitor = null;
@@ -103,6 +117,16 @@ export default class DesktopIconsLite extends Extension {
             this._container = null;
         }
         console.log('[DesktopIconsLite] Disabled successfully.');
+    }
+
+    _selectIconButton(button) {
+        if (this._selectedButton && this._selectedButton !== button) {
+            this._selectedButton.remove_style_class_name('selected');
+        }
+        this._selectedButton = button;
+        if (button) {
+            button.add_style_class_name('selected');
+        }
     }
 
     _createContainer() {
@@ -208,6 +232,7 @@ export default class DesktopIconsLite extends Extension {
         if (!this._container) return;
 
         this._container.destroy_all_children();
+        this._selectedButton = null;
 
         const monitor = Main.layoutManager.primaryMonitor || Main.layoutManager.monitors[0];
         const workArea = monitor && Main.layoutManager.getWorkAreaForMonitor ?
@@ -339,14 +364,32 @@ export default class DesktopIconsLite extends Extension {
         box.add_child(label);
         button.set_child(box);
 
-        // Left click: Launch
-        button.connect('clicked', () => {
-            launchAction();
-        });
+        // Click handling (Single-click or Double-click configurable)
+        let lastClickTime = 0;
 
-        // Right click: Context menu
         button.connect('button-press-event', (actor, event) => {
-            if (event.get_button() === Clutter.BUTTON_SECONDARY) {
+            const btn = event.get_button();
+            if (btn === Clutter.BUTTON_PRIMARY) {
+                const now = Date.now();
+                const clickCount = event.get_click_count ? event.get_click_count() : 1;
+                const isDouble = clickCount >= 2 || (now - lastClickTime < 400);
+                lastClickTime = now;
+
+                if (this._doubleClick) {
+                    if (isDouble) {
+                        lastClickTime = 0;
+                        this._selectIconButton(null);
+                        launchAction();
+                    } else {
+                        this._selectIconButton(button);
+                    }
+                } else {
+                    this._selectIconButton(null);
+                    launchAction();
+                }
+                return Clutter.EVENT_STOP;
+            } else if (btn === Clutter.BUTTON_SECONDARY) {
+                this._selectIconButton(button);
                 this._openIconContextMenu(button, item, launchAction);
                 return Clutter.EVENT_STOP;
             }
@@ -372,6 +415,7 @@ export default class DesktopIconsLite extends Extension {
         // 1. Open
         const openItem = new PopupMenu.PopupMenuItem(_('Open'));
         openItem.connect('activate', () => {
+            this._selectIconButton(null);
             launchAction();
         });
         menu.addMenuItem(openItem);

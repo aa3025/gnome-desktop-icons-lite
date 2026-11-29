@@ -7,15 +7,17 @@ import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Ex
 
 export default class DesktopIconsLitePreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
-        window.set_default_size(580, 520);
+        window.set_default_size(580, 560);
+
+        const settings = this.getSettings();
 
         const page = new Adw.PreferencesPage({
-            title: 'Details',
+            title: 'Preferences',
             icon_name: 'dialog-information-symbolic',
         });
         window.add(page);
 
-        // Group 1: Overview
+        // Group 1: Overview & Links
         const overviewGroup = new Adw.PreferencesGroup({
             title: 'Desktop Icons Lite',
             description: 'Native in-shell desktop icon manager for GNOME',
@@ -49,19 +51,20 @@ export default class DesktopIconsLitePreferences extends ExtensionPreferences {
         websiteRow.add_suffix(openWebBtn);
         overviewGroup.add(websiteRow);
 
-        const archRow = new Adw.ActionRow({
-            title: 'Architecture',
-            subtitle: 'Native GNOME Shell Scene Graph (Clutter / St) — Zero overlay windows',
+        // Group 2: Behavior
+        const behaviorGroup = new Adw.PreferencesGroup({
+            title: 'Behavior &amp; Launching',
         });
-        overviewGroup.add(archRow);
+        page.add(behaviorGroup);
 
-        const statusRow = new Adw.ActionRow({
-            title: 'Input Model',
-            subtitle: 'Non-blocking event dispatch (Cannot freeze pointer/keyboard input)',
+        const doubleClickRow = new Adw.SwitchRow({
+            title: 'Double-click to launch',
+            subtitle: 'Require double-clicking desktop icons to open them (single click selects)',
         });
-        overviewGroup.add(statusRow);
+        settings.bind('double-click', doubleClickRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        behaviorGroup.add(doubleClickRow);
 
-        // Group 2: Features & Directories
+        // Group 3: Features & Directories
         const locationsGroup = new Adw.PreferencesGroup({
             title: 'Configuration &amp; Quick Actions',
         });
@@ -112,7 +115,7 @@ export default class DesktopIconsLitePreferences extends ExtensionPreferences {
         extDirRow.add_suffix(openExtBtn);
         locationsGroup.add(extDirRow);
 
-        // Group 3: Active Capabilities
+        // Group 4: Capabilities
         const capsGroup = new Adw.PreferencesGroup({
             title: 'Supported Items',
         });

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema path="/org/gnome/shell/extensions/desktop-icons-lite/" id="org.gnome.shell.extensions.desktop-icons-lite">
+    <key type="b" name="double-click">
+      <default>false</default>
+      <summary>Double-click to launch</summary>
+      <description>If true, requires double-clicking an icon to open or launch it. If false, single-click opens it.</description>
+    </key>
+    <key type="i" name="icon-size">
+      <default>48</default>
+      <summary>Icon Size</summary>
+      <description>Desktop icon size in pixels.</description>
+    </key>
+  </schema>
+</schemalist>

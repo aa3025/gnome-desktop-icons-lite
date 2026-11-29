@@ -1,7 +1,8 @@
 {
   "name": "Desktop Icons Lite",
-  "description": "A lightweight, responsive, and non-blocking native desktop icons extension for GNOME.\n\n• Directly renders icons on the desktop scene layer (Clutter/St)\n• Automatically detects and displays ~/Desktop files, folders, and app shortcuts\n• Right-click desktop menu to create \"New Launcher…\"\n• Right-click icon context menu to \"Edit Launcher…\" (with Libadwaita GUI editor)\n• Dynamic layout supporting Dash to Panel and custom panel heights\n• Real-time updates via GFileMonitor\n• 100% in-shell with zero external Wayland overlay windows or freezes",
+  "description": "A lightweight, responsive, and non-blocking native desktop icons extension for GNOME.\n\n• Directly renders icons on the desktop scene layer (Clutter/St)\n• Automatically detects and displays ~/Desktop files, folders, and app shortcuts\n• Single-click or double-click to launch (configurable in preferences)\n• Right-click desktop menu to create \"New Launcher…\"\n• Right-click icon context menu to \"Edit Launcher…\" (with Libadwaita GUI editor)\n• Dynamic layout supporting Dash to Panel and custom panel heights\n• Real-time updates via GFileMonitor\n• 100% in-shell with zero external Wayland overlay windows or freezes",
   "uuid": "desktop-icons-lite@aa3025",
+  "settings-schema": "org.gnome.shell.extensions.desktop-icons-lite",
   "shell-version": [
     "45",
     "46",
