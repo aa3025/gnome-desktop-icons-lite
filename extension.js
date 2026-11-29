@@ -176,7 +176,7 @@ export default class DesktopIconsLite extends Extension {
             name: 'desktop-icons-lite-container',
             style_class: 'desktop-icons-container',
             vertical: false,
-            reactive: true,
+            reactive: false,
             can_focus: false,
             track_hover: false,
         });
@@ -290,6 +290,9 @@ export default class DesktopIconsLite extends Extension {
                 currentColumn = new St.BoxLayout({
                     vertical: true,
                     style: 'spacing: 12px; margin-right: 16px;',
+                    reactive: false,
+                    can_focus: false,
+                    track_hover: false,
                 });
                 this._container.add_child(currentColumn);
             }
@@ -537,18 +540,38 @@ export default class DesktopIconsLite extends Extension {
         menu.addMenuItem(newLauncherItem, 0);
         menu.addMenuItem(separator, 1);
 
+        const openId = menu.connect('open-state-changed', (m, isOpen) => {
+            if (isOpen) {
+                this._selectIconButton(null);
+            }
+        });
+
         this._hookedBgMenus.push({
             menu,
             items: [newLauncherItem, separator],
+            signals: [openId],
         });
     }
 
     _unhookBackgroundMenus() {
         for (const record of this._hookedBgMenus) {
             try {
-                record.menu._desktopIconsLiteHooked = false;
-                for (const item of record.items) {
-                    item.destroy();
+                if (record.menu) {
+                    record.menu._desktopIconsLiteHooked = false;
+                    if (record.signals) {
+                        for (const id of record.signals) {
+                            try { record.menu.disconnect(id); } catch (_) {}
+                        }
+                    }
+                }
+                if (record.items) {
+                    for (const item of record.items) {
+                        try {
+                            if (item && !item._isDestroyed) {
+                                item.destroy();
+                            }
+                        } catch (_) {}
+                    }
                 }
             } catch (e) {
                 // Ignore
