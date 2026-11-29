@@ -1,4 +1,4 @@
-#!/usr/bin/env gjs -m
+#!/usr/bin/env -S gjs -m
 
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';

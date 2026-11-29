@@ -559,14 +559,16 @@ export default class DesktopIconsLite extends Extension {
 
     _launchEditor(mode, path = null) {
         try {
+            const extDir = this.path || (this.dir ? this.dir.get_path() : null) ||
+                           GLib.build_filenamev([GLib.get_home_dir(), '.local', 'share', 'gnome-shell', 'extensions', this.uuid]);
             if (path) {
                 Gio.Subprocess.new(
-                    ['gjs', '-m', `${this.path}/launcher-editor.js`, `${mode}`, `${path}`],
+                    ['gjs', '-m', `${extDir}/launcher-editor.js`, `${mode}`, `${path}`],
                     Gio.SubprocessFlags.NONE
                 );
             } else {
                 Gio.Subprocess.new(
-                    ['gjs', '-m', `${this.path}/launcher-editor.js`, `${mode}`],
+                    ['gjs', '-m', `${extDir}/launcher-editor.js`, `${mode}`],
                     Gio.SubprocessFlags.NONE
                 );
             }
