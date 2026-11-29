@@ -1,0 +1,27 @@
+.desktop-icons-container {
+    spacing: 12px;
+}
+
+.desktop-icon-button {
+    border-radius: 8px;
+    padding: 8px 6px;
+    border: 1px solid transparent;
+    transition-duration: 150ms;
+}
+
+.desktop-icon-button:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+    border-color: rgba(255, 255, 255, 0.30);
+}
+
+.desktop-icon-button:active {
+    background-color: rgba(255, 255, 255, 0.35);
+}
+
+.desktop-icon-label {
+    color: #ffffff;
+    font-size: 11pt;
+    font-weight: 500;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    text-align: center;
+}
