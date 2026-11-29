@@ -15,6 +15,13 @@ const ICON_SIZE = 48;
 const ITEM_WIDTH = 96;
 const ITEM_HEIGHT = 96;
 
+const DEBUG = false;
+function logDebug(msg) {
+    if (DEBUG) {
+        console.debug(msg);
+    }
+}
+
 export default class DesktopIconsLite extends Extension {
     _getCustomSettings() {
         const schemaId = (this.metadata && this.metadata['settings-schema']) ||
@@ -40,16 +47,15 @@ export default class DesktopIconsLite extends Extension {
         try {
             return this.getSettings(schemaId);
         } catch (e) {
-            console.warn(`[DesktopIconsLite] Could not load schema ${schemaId}: ${e.message}`);
+            logDebug(`[DesktopIconsLite] Could not load schema ${schemaId}: ${e.message}`);
             return null;
         }
     }
 
     enable() {
-        console.log('[DesktopIconsLite] Enabling extension...');
+        logDebug('[DesktopIconsLite] Enabling extension...');
         this._signals = [];
         this._hookedBgMenus = [];
-        this._menuManager = new PopupMenu.PopupMenuManager(this);
         this._activeMenu = null;
         this._selectedButton = null;
 
@@ -109,11 +115,11 @@ export default class DesktopIconsLite extends Extension {
         if (this._container) {
             this._container.show();
         }
-        console.log('[DesktopIconsLite] Enabled successfully.');
+        logDebug('[DesktopIconsLite] Enabled successfully.');
     }
 
     disable() {
-        console.log('[DesktopIconsLite] Disabling extension...');
+        logDebug('[DesktopIconsLite] Disabling extension...');
         for (const [obj, id] of this._signals) {
             try {
                 obj.disconnect(id);
@@ -149,7 +155,10 @@ export default class DesktopIconsLite extends Extension {
             this._container.destroy();
             this._container = null;
         }
-        console.log('[DesktopIconsLite] Disabled successfully.');
+
+        this._settings = null;
+        this._desktopDir = null;
+        logDebug('[DesktopIconsLite] Disabled successfully.');
     }
 
     _selectIconButton(button) {
@@ -216,17 +225,17 @@ export default class DesktopIconsLite extends Extension {
             });
             this._signals.push([this._fileMonitor, monitorId]);
         } catch (e) {
-            console.error(`[DesktopIconsLite] Error setting up directory monitor: ${e.message}`);
+            logDebug(`[DesktopIconsLite] Error setting up directory monitor: ${e.message}`);
         }
     }
 
     _loadDesktopFiles() {
         if (!this._container) return;
 
-        console.log(`[DesktopIconsLite] Scanning: ${this._desktopDir}`);
+        logDebug(`[DesktopIconsLite] Scanning: ${this._desktopDir}`);
         const dir = Gio.File.new_for_path(this._desktopDir);
         if (!dir.query_exists(null)) {
-            console.warn(`[DesktopIconsLite] Directory does not exist: ${this._desktopDir}`);
+            logDebug(`[DesktopIconsLite] Directory does not exist: ${this._desktopDir}`);
             return;
         }
 
@@ -251,9 +260,9 @@ export default class DesktopIconsLite extends Extension {
                 });
             }
             enumerator.close(null);
-            console.log(`[DesktopIconsLite] Found ${fileList.length} files.`);
+            logDebug(`[DesktopIconsLite] Found ${fileList.length} files.`);
         } catch (e) {
-            console.error(`[DesktopIconsLite] Error enumerating desktop files: ${e.message}\n${e.stack}`);
+            logDebug(`[DesktopIconsLite] Error enumerating desktop files: ${e.message}\n${e.stack}`);
             return;
         }
 
@@ -292,10 +301,10 @@ export default class DesktopIconsLite extends Extension {
                     count++;
                 }
             } catch (err) {
-                console.error(`[DesktopIconsLite] Failed to create icon for ${item.name}: ${err.message}`);
+                logDebug(`[DesktopIconsLite] Failed to create icon for ${item.name}: ${err.message}`);
             }
         }
-        console.log(`[DesktopIconsLite] Successfully rendered ${count} icons.`);
+        logDebug(`[DesktopIconsLite] Successfully rendered ${count} icons.`);
     }
 
     _createIconButton(item) {
@@ -317,12 +326,12 @@ export default class DesktopIconsLite extends Extension {
                         try {
                             appInfo.launch([], null);
                         } catch (err) {
-                            console.error(`[DesktopIconsLite] Launch failed for ${filePath}: ${err.message}`);
+                            logDebug(`[DesktopIconsLite] Launch failed for ${filePath}: ${err.message}`);
                         }
                     };
                 }
             } catch (e) {
-                console.warn(`[DesktopIconsLite] DesktopAppInfo error on ${filePath}: ${e.message}`);
+                logDebug(`[DesktopIconsLite] DesktopAppInfo error on ${filePath}: ${e.message}`);
             }
         }
 
@@ -340,7 +349,7 @@ export default class DesktopIconsLite extends Extension {
                     const file = Gio.File.new_for_path(filePath);
                     Gio.AppInfo.launch_default_for_uri(file.get_uri(), null);
                 } catch (err) {
-                    console.error(`[DesktopIconsLite] Open failed for ${filePath}: ${err.message}`);
+                    logDebug(`[DesktopIconsLite] Open failed for ${filePath}: ${err.message}`);
                 }
             };
         }
@@ -443,7 +452,8 @@ export default class DesktopIconsLite extends Extension {
 
         const menu = new PopupMenu.PopupMenu(button, 0.5, St.Side.TOP);
         this._activeMenu = menu;
-        this._menuManager.addMenu(menu);
+        const menuManager = new PopupMenu.PopupMenuManager(this);
+        menuManager.addMenu(menu);
 
         // 1. Open
         const openItem = new PopupMenu.PopupMenuItem(_('Open'));
@@ -486,7 +496,7 @@ export default class DesktopIconsLite extends Extension {
                 const file = Gio.File.new_for_path(filePath);
                 file.trash_async(GLib.PRIORITY_DEFAULT, null, null);
             } catch (e) {
-                console.error(`[DesktopIconsLite] Trash error: ${e.message}`);
+                logDebug(`[DesktopIconsLite] Trash error: ${e.message}`);
             }
         });
         menu.addMenuItem(trashItem);
@@ -548,20 +558,20 @@ export default class DesktopIconsLite extends Extension {
     }
 
     _launchEditor(mode, path = null) {
-        const editorScript = GLib.build_filenamev([this.path, 'launcher-editor.py']);
-        const argv = ['python3', editorScript, mode];
-        if (path) {
-            argv.push(path);
-        }
-
         try {
-            const proc = new Gio.Subprocess({
-                argv,
-                flags: Gio.SubprocessFlags.NONE,
-            });
-            proc.init(null);
+            if (path) {
+                Gio.Subprocess.new(
+                    ['gjs', '-m', `${this.path}/launcher-editor.js`, `${mode}`, `${path}`],
+                    Gio.SubprocessFlags.NONE
+                );
+            } else {
+                Gio.Subprocess.new(
+                    ['gjs', '-m', `${this.path}/launcher-editor.js`, `${mode}`],
+                    Gio.SubprocessFlags.NONE
+                );
+            }
         } catch (err) {
-            console.error(`[DesktopIconsLite] Failed to launch editor: ${err.message}`);
+            logDebug(`[DesktopIconsLite] Failed to launch editor: ${err.message}`);
         }
     }
 }

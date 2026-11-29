@@ -5,6 +5,13 @@ import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+const DEBUG = false;
+function logDebug(msg) {
+    if (DEBUG) {
+        console.debug(msg);
+    }
+}
+
 export default class DesktopIconsLitePreferences extends ExtensionPreferences {
     _getCustomSettings() {
         const schemaId = (this.metadata && this.metadata['settings-schema']) ||
@@ -30,7 +37,7 @@ export default class DesktopIconsLitePreferences extends ExtensionPreferences {
         try {
             return this.getSettings(schemaId);
         } catch (e) {
-            console.warn(`[DesktopIconsLite] Could not load schema ${schemaId}: ${e.message}`);
+            logDebug(`[DesktopIconsLite] Could not load schema ${schemaId}: ${e.message}`);
             return null;
         }
     }
@@ -74,7 +81,7 @@ export default class DesktopIconsLitePreferences extends ExtensionPreferences {
             try {
                 Gio.AppInfo.launch_default_for_uri(repoUrl, null);
             } catch (err) {
-                console.error(err);
+                logDebug(err.message);
             }
         });
         websiteRow.add_suffix(openWebBtn);
@@ -119,7 +126,7 @@ export default class DesktopIconsLitePreferences extends ExtensionPreferences {
                 const file = Gio.File.new_for_path(desktopDir);
                 Gio.AppInfo.launch_default_for_uri(file.get_uri(), null);
             } catch (err) {
-                console.error(err);
+                logDebug(err.message);
             }
         });
         desktopRow.add_suffix(openDesktopBtn);
@@ -141,7 +148,7 @@ export default class DesktopIconsLitePreferences extends ExtensionPreferences {
                 const file = Gio.File.new_for_path(extPath);
                 Gio.AppInfo.launch_default_for_uri(file.get_uri(), null);
             } catch (err) {
-                console.error(err);
+                logDebug(err.message);
             }
         });
         extDirRow.add_suffix(openExtBtn);

@@ -47,7 +47,17 @@ Unlike heavy alternatives that run external GTK subprocesses and transparent ful
 To generate a `.shell-extension.zip` bundle for publishing to [extensions.gnome.org](https://extensions.gnome.org/):
 
 ```bash
-gnome-extensions pack --extra-source=launcher-editor.py --force
+gnome-extensions pack --extra-source=launcher-editor.js --force
+```
+
+Or using standard zip:
+```bash
+zip -r desktop-icons-lite@aa3025.shell-extension.zip metadata.json extension.js prefs.js stylesheet.css launcher-editor.js schemas/org.gnome.shell.extensions.desktop-icons-lite.gschema.xml
+```
+
+You can verify the package passes official GNOME review standards using `shexli`:
+```bash
+shexli desktop-icons-lite@aa3025.shell-extension.zip
 ```
 
 ---
