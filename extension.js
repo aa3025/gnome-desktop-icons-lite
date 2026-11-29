@@ -38,21 +38,35 @@ export default class DesktopIconsLite extends Extension {
         });
         this._signals.push([Main.layoutManager, layoutId]);
 
-        // Hide when entering overview, show on exit
+        // Hide when entering overview, restore when returning to desktop
         if (Main.overview) {
-            const showId = Main.overview.connect('showing', () => this._updateVisibility());
-            const hideId = Main.overview.connect('hiding', () => this._updateVisibility());
+            const showId = Main.overview.connect('showing', () => {
+                if (this._container) this._container.hide();
+            });
+            const hideId = Main.overview.connect('hidden', () => {
+                if (this._container) {
+                    this._container.show();
+                    this._updatePosition();
+                }
+            });
             this._signals.push([Main.overview, showId]);
             this._signals.push([Main.overview, hideId]);
         }
 
-        // Hide when a window goes fullscreen on this monitor
-        if (global.display) {
-            const fsId = global.display.connect('in-fullscreen-changed', () => this._updateVisibility());
-            this._signals.push([global.display, fsId]);
+        // Ensure visible on workspace switch
+        if (global.workspace_manager) {
+            const wsId = global.workspace_manager.connect('active-workspace-changed', () => {
+                if (this._container) {
+                    this._container.show();
+                    this._updatePosition();
+                }
+            });
+            this._signals.push([global.workspace_manager, wsId]);
         }
 
-        this._updateVisibility();
+        if (this._container) {
+            this._container.show();
+        }
         console.log('[DesktopIconsLite] Enabled successfully.');
     }
 
@@ -127,22 +141,6 @@ export default class DesktopIconsLite extends Extension {
         const startY = (workArea ? workArea.y : monitor.y) + 20;
 
         this._container.set_position(startX, startY);
-    }
-
-    _updateVisibility() {
-        if (!this._container) return;
-
-        const monitor = Main.layoutManager.primaryMonitor || Main.layoutManager.monitors[0];
-        const inFullscreen = monitor && global.display && global.display.get_monitor_in_fullscreen ?
-            global.display.get_monitor_in_fullscreen(monitor.index) : false;
-
-        const inOverview = Main.overview && Main.overview.visible;
-
-        if (inFullscreen || inOverview) {
-            this._container.hide();
-        } else {
-            this._container.show();
-        }
     }
 
     _setupMonitor() {
